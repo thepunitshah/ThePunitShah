@@ -149,7 +149,7 @@ input,select,textarea{font-family:inherit;font-size:16px;padding:14px;border:1px
 label{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#4A564F}
 button{font-family:inherit}
 .hp{position:absolute;left:-9999px}
-.logo{height:64px;width:auto;max-width:180px;object-fit:contain;background:#fff;padding:8px 12px;align-self:flex-start;margin-bottom:12px;display:block}
+.logo{height:72px;width:auto;max-width:min(190px,100%);object-fit:contain;mix-blend-mode:multiply;align-self:flex-start;margin-bottom:12px;display:block}
 .go{display:inline-block;margin-top:14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:3px;align-self:flex-start}
 .reel{position:relative;display:block;aspect-ratio:9/16;overflow:hidden;background:#14201B;color:#fff}.reel:hover{color:#fff}
 .reel img{width:100%;height:100%;object-fit:cover;display:block}
@@ -325,6 +325,22 @@ def build_page(key):
         return (f'{m.group(1)}{logo(name)}{m.group(2)}{m.group(3)}{m.group(4)}'
                 f'<a class="go" href="{VENTURES[name][1]}" target="_blank" rel="noopener">Visit website</a>{m.group(5)}')
     body = re.sub(r'(<article style="background:#EBE2CE;padding:32px">)(<h3[^>]*>)([^<]+)(</h3>.*?)(</article>)', venture_card, body, flags=re.S)
+    if key == "Main":
+        # a wide hotel photo under the proof strip, and a photo on each of the three cards
+        band = ('<figure style="margin:0;position:relative">' +
+                picture("k-hotels-rooftop-pool", "Rooftop infinity pool at K Hotels Entebbe at dusk",
+                        "width:100%;height:520px;object-fit:cover;object-position:50% 60%;display:block").replace('sizes="(max-width:820px) 100vw, 50vw"', 'sizes="100vw"') +
+                '<figcaption style="position:absolute;left:0;right:0;bottom:0;padding:0 72px 28px;color:#F6F1E7;font-size:13px;letter-spacing:0.22em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6)">K Hotels, Entebbe. Rooftop at dusk.</figcaption></figure>')
+        body = body.replace("<!-- WHAT I DO -->", band, 1)
+        cards = {"Hotels": ("k-hotels-entebbe-exterior", "K Hotels Entebbe building exterior"),
+                 "Boards": ("punit-shah-hotelier", "Punit Shah, hotelier and board member"),
+                 "Beyond hotels": ("k-hotels-team", "The K Hotels team on the rooftop")}
+        for title, (img, alt) in cards.items():
+            marker = re.search(r'<div style="border-top:2px solid #B08A4E;padding-top:24px;[^"]*">(?=<div[^>]*>' + title + "</div>)", body)
+            assert marker, title
+            pic = picture(img, alt, "width:100%;aspect-ratio:4/3;height:auto;object-fit:cover;display:block;margin-bottom:8px").replace("50vw", "33vw")
+            body = body[:marker.end()] + pic + body[marker.end():]
+    body = re.sub(r"<!--.*?-->", "", body, flags=re.S)
     hv = iter(HOME_VIDEOS)
 
     def home_vid(m):
