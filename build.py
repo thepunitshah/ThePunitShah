@@ -1,0 +1,397 @@
+#!/usr/bin/env python3
+"""Builds the static site in public/ from the design files in design/.
+
+Run:  python3 build.py
+"""
+import html, json, os, re, shutil, datetime
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(ROOT, "public")
+SITE = "https://thepunitshah.com"
+TODAY = datetime.date.today().isoformat()
+IMG = json.load(open(os.path.join(ROOT, "src/images.json")))
+CONTACT = json.load(open(os.path.join(ROOT, "src/site.json")))["contact_email"]
+CRAWLERS = json.load(open(os.path.join(ROOT, "src/crawlers.json")))
+
+PAGES = {
+    "Main": dict(path="/", nav=None,
+        title="Punit Shah | East Africa's Four-Star Hotel Maverick",
+        desc="Punit Shah is the founder and CEO of K Hotels, the number one hotel in Entebbe, Uganda. Hotelier, entrepreneur and board advisor across the Gulf and East Africa."),
+    "About": dict(path="/about/", nav="About",
+        title="About Punit Shah | Hotelier, Entrepreneur, Board Member",
+        desc="The story of Punit Shah: founder of K Hotels Entebbe, operator of eight businesses across Uganda and the UAE, and a board member by design."),
+    "Ventures": dict(path="/ventures/", nav="Ventures",
+        title="Ventures | K Hotels Entebbe and Seven More Businesses | Punit Shah",
+        desc="K Hotels Entebbe, Emiboozi, Yuti Breweriies, City One Tourism and Travel, By Kurators, LumiLife, Rudra Agro and White Rose: the businesses Punit Shah has built."),
+    "Board": dict(path="/board-advisory/", nav="Board and Advisory",
+        title="Board and Advisory Roles | Hospitality, Gulf and East Africa | Punit Shah",
+        desc="Punit Shah takes non-executive director and advisory board roles in hospitality, travel and consumer businesses across the Gulf and East Africa."),
+    "Mentorship": dict(path="/mentorship/", nav="Mentorship",
+        title="Mentorship for Founders in East Africa and the Gulf | Punit Shah",
+        desc="One to one mentorship with Punit Shah for founders in hospitality, travel, food and beverage, and consumer brands in East Africa and the Gulf."),
+    "Series": dict(path="/series/", nav="Series",
+        title="Building Beyond Borders | Video Series by Punit Shah",
+        desc="Short, honest videos from Punit Shah on running a hotel and building companies across Uganda and the UAE."),
+    "Insights": dict(path="/insights/", nav="Insights",
+        title="Insights on Four-Star Hotels, People and Building Across Borders | Punit Shah",
+        desc="Lessons from Punit Shah on four-star hotels in East Africa, leading people, and building across the UAE and Uganda."),
+    "Press": dict(path="/press/", nav="Press",
+        title="Press Kit and Speaking | Punit Shah",
+        desc="Bio, fact sheet, awards, press coverage, photos and speaking topics for Punit Shah, founder and CEO of K Hotels Entebbe."),
+    "Contact": dict(path="/contact/", nav="Contact",
+        title="Contact Punit Shah | Board, Hospitality, Mentorship and Media",
+        desc="Contact Punit Shah about board and advisory roles, hotel and hospitality partnerships in East Africa, mentorship, or media and speaking."),
+}
+ORDER = ["About", "Ventures", "Board", "Mentorship", "Series", "Insights", "Press", "Contact"]
+
+BLOBS = {
+    "ba3abd313846d30a106ea6ebdf9ea9b9": "punit-shah-portrait",
+    "74c6d5b81fec94a946b98fb526c039b2": "punit-shah-hotelier",
+    "ae3983d5cc8d001094289b8a55bf5204": "k-hotels-rooftop-pool",
+    "b397414c9c7e1b5e9416d6ebd7279e78": "k-hotels-rooftop-terrace",
+    "3e0c54d8d653b3356aba56e16ad42c77": "k-hotels-entebbe-exterior",
+    "c025f28ee64f8b5e2788e2dd501b2635": "k-hotels-lake-suite",
+    "dc92922817ab315b9e7847d847352be7": "k-hotels-team",
+}
+REMOTE = {
+    "images/Next%20Media%20Uganda%20Visit.jpg": "next-media-uganda-visit",
+    "images/Big%20FM%20feature%20for%20City%20One.jpg": "big-fm-city-one",
+    "images/Repatriation%20charter%20permissions.jpg": "repatriation-charters-2020",
+}
+SOCIAL = [
+    ("LinkedIn", "https://www.linkedin.com/in/thepunitshah/"),
+    ("Instagram", "https://www.instagram.com/thepunitshah/"),
+    ("YouTube", "https://www.youtube.com/@thepunitshah"),
+    ("TikTok", "https://www.tiktok.com/@thepunitshah"),
+    ("Facebook", "https://www.facebook.com/thepunitshah"),
+    ("X", "https://x.com/TheShahPunit"),
+    ("Threads", "https://www.threads.com/@thepunitshah"),
+]
+HOME_VIDEOS = [
+    ("hH07GIoHx1c", "The real challenges of building in two countries"),
+    ("mbK_YUZWMe8", "Our best employee left for a competitor"),
+    ("LRIl0Kg2i8E", "From construction worker to hotel manager"),
+]
+BOARD_FAQ = [
+    ("What board roles does Punit Shah take?",
+     "Non-executive director seats, advisory board seats and fixed-term advisory projects, in hospitality, travel and consumer businesses across the Gulf and East Africa."),
+    ("What board experience does Punit Shah have?",
+     "He is a current board member of Yuti Breweriies in Uganda and a past board member of LumiLife in Dubai. He is the founder and CEO of K Hotels in Entebbe."),
+    ("Why appoint an operator from East Africa to a board?",
+     "Punit has operated in the UAE and Uganda at the same time for more than a decade. He brings first-hand experience of licensing, currency, supply chain, hiring and service standards in both markets."),
+]
+
+BASE_CSS = """
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/inter-latin-wght-normal.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-display:swap;src:url(/fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2')}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:#F6F1E7;color:#14201B;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}a:hover{color:#B08A4E}
+:focus-visible{outline:2px solid #B08A4E;outline-offset:3px}
+img{max-width:100%;height:auto}
+h1,h2,h3{text-wrap:balance}
+.skip{position:absolute;left:-999px;top:0;background:#14201B;color:#F6F1E7;padding:12px 18px;z-index:9}.skip:focus{left:8px;top:8px}
+.wrap{max-width:1440px;margin:0 auto;display:flex;flex-direction:column}
+.hd{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:24px 72px;border-bottom:1px solid #D9CFBC}
+.brand{font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:600;letter-spacing:.02em}
+.nav{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:14px;letter-spacing:.04em}
+.nav a{padding:6px 0;border-bottom:1px solid transparent}.nav a[aria-current]{border-bottom-color:#B08A4E}
+.ft{padding:40px 72px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;font-size:13px;color:#4A564F;border-top:1px solid #D9CFBC}
+.ft nav{display:flex;flex-wrap:wrap;gap:10px 22px}
+.vid{display:flex;flex-direction:column;gap:10px;color:#14201B}
+.vid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#E4DAC4}
+.vid small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6B5B35}
+.vid b{font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;font-weight:600;line-height:1.15}
+input,select,textarea{font-family:inherit;font-size:16px;padding:14px;border:1px solid #B9AE96;background:#FBF8F1;color:#14201B;width:100%}
+label{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#4A564F}
+button{font-family:inherit}
+.hp{position:absolute;left:-9999px}
+@media(max-width:820px){.hd{padding:16px 20px}.ft{padding:32px 20px}.nav{gap:4px 16px;font-size:13px}.brand{font-size:24px}}
+"""
+
+
+def mobile_rule(style):
+    """Derive a phone override for one desktop style string."""
+    out = []
+    for decl in style.split(";"):
+        if ":" not in decl:
+            continue
+        prop, val = [x.strip() for x in decl.split(":", 1)]
+        if prop == "grid-template-columns":
+            m = re.match(r"repeat\((\d)", val)
+            if m:
+                n = int(m.group(1))
+                out.append("grid-template-columns:" + ("repeat(2,minmax(0,1fr))" if n >= 4 else "minmax(0,1fr)"))
+            elif "200px" in val:
+                out.append("grid-template-columns:minmax(0,1fr)")
+        elif prop in ("padding", "gap", "margin"):
+            def shrink(m):
+                v = int(m.group(1))
+                if prop == "gap":
+                    return f"{28 if v >= 48 else v}px"
+                return f"{20 if v == 72 else 56 if v >= 88 else 28 if v >= 56 else 24 if v >= 40 else v}px"
+            new = re.sub(r"(\d+)px", shrink, val)
+            if new != val:
+                out.append(f"{prop}:{new}")
+        elif prop == "font-size":
+            m = re.match(r"(\d+)px", val)
+            if m and int(m.group(1)) >= 28:
+                v = int(m.group(1))
+                out.append(f"font-size:{max(24, round(v * 0.5 + 6))}px")
+        elif prop in ("height", "min-height"):
+            m = re.match(r"(\d+)px", val)
+            if m and int(m.group(1)) >= 400:
+                out.append(f"{prop}:340px")
+    if "border-bottom:1px solid #D9CFBC" in style and re.search(r"padding:28px (28px 28px 0|0 28px 28px)", style):
+        out.append("padding:24px 0")
+    return ";".join(out)
+
+
+def picture(name, alt, style, eager=False):
+    w, h, sw = IMG[name]
+    attrs = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
+    return (f'<img src="/images/{name}.webp" srcset="/images/{name}-700.webp {sw}w, /images/{name}.webp {w}w" '
+            f'sizes="(max-width:820px) 100vw, 50vw" width="{w}" height="{h}" alt="{alt}" {attrs} style="{style}">')
+
+
+def video_card(vid, label, title):
+    return (f'<a class="vid" href="https://www.youtube.com/watch?v={vid}" target="_blank" rel="noopener">'
+            f'<img src="https://i.ytimg.com/vi/{vid}/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async">'
+            f'<small>{label}</small><b>{title}</b></a>')
+
+
+def header(cur):
+    links = "".join(
+        f'<a href="{PAGES[k]["path"]}"' + (' aria-current="page"' if k == cur else "") + f'>{PAGES[k]["nav"]}</a>'
+        for k in ORDER)
+    return (f'<header class="hd"><a class="brand" href="/">Punit Shah</a>'
+            f'<nav class="nav" aria-label="Main">{links}</nav></header>')
+
+
+def footer():
+    soc = "".join(f'<a href="{u}" target="_blank" rel="me noopener">{n}</a>' for n, u in SOCIAL)
+    return (f'<footer class="ft"><div>Punit Shah. Hotelier and entrepreneur, Dubai and Uganda. '
+            f'<a href="mailto:{CONTACT}">{CONTACT}</a><br>© {TODAY[:4]} Punit Shah.</div>'
+            f'<nav aria-label="Social">{soc}</nav></footer>')
+
+
+PERSON = {
+    "@type": "Person", "@id": SITE + "/#punit", "name": "Punit Shah", "url": SITE + "/",
+    "image": SITE + "/images/punit-shah-hotelier.webp",
+    "jobTitle": "Founder and CEO, K Hotels",
+    "description": "Dubai-based hotelier and entrepreneur. Founder and CEO of K Hotels, the number one hotel in Entebbe, Uganda on TripAdvisor. Operates eight businesses across Uganda and the UAE and takes board and advisory roles in hospitality, travel and consumer businesses.",
+    "email": CONTACT,
+    "homeLocation": {"@type": "City", "name": "Dubai, United Arab Emirates"},
+    "worksFor": {"@id": SITE + "/#khotels"},
+    "knowsAbout": ["Four-star hotels", "Hospitality in East Africa", "Hotel development in Uganda", "Board governance",
+                   "Market entry into the Gulf and East Africa", "Travel and tourism", "Founder mentorship"],
+    "sameAs": [u for _, u in SOCIAL],
+}
+HOTEL = {
+    "@type": "Hotel", "@id": SITE + "/#khotels", "name": "K Hotels Entebbe", "url": "https://khotels.ug/",
+    "image": SITE + "/images/k-hotels-rooftop-pool.webp",
+    "address": {"@type": "PostalAddress", "streetAddress": "Plot 32, Hill Road", "addressLocality": "Entebbe", "addressCountry": "UG"},
+    "numberOfRooms": 48, "starRating": {"@type": "Rating", "ratingValue": "4"},
+    "founder": {"@id": SITE + "/#punit"},
+    "award": ["Tripadvisor Travellers' Choice Best of the Best, Top 25 Hotels in Africa, 2022 (#25)",
+              "Tripadvisor Travellers' Choice Best of the Best, Top 25 Hotels in Africa, 2023 (#14)"],
+}
+
+
+def faq_ld(pairs):
+    return {"@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in pairs]}
+
+
+def strip_tags(s):
+    return html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
+
+
+def build_page(key):
+    meta = PAGES[key]
+    src = open(os.path.join(ROOT, "design", key + ".dc.html"), encoding="utf-8").read()
+    body = src[src.index("</helmet>") + 9: src.index("</x-dc>")].strip()
+    # drop the design wrapper, header and footer; the build supplies shared ones
+    body = body[body.index(">") + 1: body.rindex("</div>")]
+    nav_end = body.index("</nav>") + 6
+    body = body[re.search(r"</(header|div)>", body[nav_end:]).end() + nav_end:]
+    fm = max(body.rfind("<footer"), body.rfind('<div style="padding:40px 72px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;font-size:13px'))
+    body = body[:fm].strip()
+
+    # links
+    for k, m in PAGES.items():
+        body = body.replace(f'href="{k}.dc.html"', f'href="{m["path"]}"')
+    # images
+    first = [True]
+
+    def img_sub(m):
+        tag = m.group(0)
+        srcu = re.search(r'src="([^"]+)"', tag).group(1)
+        alt = re.search(r'alt="([^"]*)"', tag).group(1)
+        style = re.search(r'style="([^"]*)"', tag).group(1)
+        name = None
+        if srcu.startswith("/_blob/"):
+            name = BLOBS[srcu[7:]]
+        else:
+            for r, n in REMOTE.items():
+                if srcu.endswith(r):
+                    name = n
+        if not name:
+            return ""  # trophy photos still live on the old site; shown as text until originals arrive
+        eager = first[0] and key in ("Main", "About", "Ventures")
+        first[0] = False
+        return picture(name, alt, style, eager)
+    body = re.sub(r"<img\b[^>]*>", img_sub, body)
+    body = re.sub(r'<div style="background:#EBE2CE;aspect-ratio:1/1[^"]*"></div>', "", body)
+    # video cards with real thumbnails
+    body = re.sub(
+        r'<a href="https://www\.youtube\.com/watch\?v=([\w-]{11})" target="_blank" rel="noopener" style="aspect-ratio:16/10;[^"]*"><span[^>]*>([^<]*)</span><span[^>]*>([^<]*)</span></a>',
+        lambda m: video_card(m.group(1), m.group(2), m.group(3)), body)
+    hv = iter(HOME_VIDEOS)
+
+    def home_vid(m):
+        v = next(hv)
+        return video_card(v[0], "Watch on YouTube", v[1])
+    body = re.sub(r'<div style="aspect-ratio:9/16;[^"]*">Reel: [^<]*</div>', home_vid, body)
+    body = body.replace("background:repeating-linear-gradient(135deg,#E4DAC4 0 14px,#EBE2CE 14px 28px)", "background:#EFE7D6")
+    body = body.replace("background:repeating-linear-gradient(135deg,#E4DAC4 0 14px,#F1EADA 14px 28px)", "background:#EFE7D6")
+    # page specific fixes
+    extra_ld = []
+    if key == "Press":
+        body = re.sub(r'<a href="/press/"([^>]*)>Copy bio</a>',
+                      r'<button type="button" id="copybio"\1>Copy bio</button>', body)
+        body = body.replace('id="copybio" style="', 'id="copybio" style="background:none;border:0;cursor:pointer;color:inherit;padding:0 0 4px;')
+        body = re.sub(r'<a href="/press/"[^>]*>Download press kit \(PDF\)</a>', "", body)
+        body += ('<script>document.getElementById("copybio").addEventListener("click",function(){'
+                 'var t=this.previousElementSibling.textContent;navigator.clipboard&&navigator.clipboard.writeText(t);this.textContent="Copied"})</script>')
+    if key == "Contact":
+        body = body.replace("[5] working days", "5 working days")
+        body = body.replace('<form style="', '<form name="contact" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company_site" style="')
+        body = body.replace('<div style="display:flex;flex-direction:column;gap:8px"><label for="name">',
+                            '<input type="hidden" name="form-name" value="contact"><p class="hp"><label>Leave empty <input name="company_site" tabindex="-1" autocomplete="off"></label></p>'
+                            '<div style="display:flex;flex-direction:column;gap:8px"><label for="name">', 1)
+        body = body.replace('<input id="name" type="text">', '<input id="name" name="name" type="text" autocomplete="name" required>')
+        body = body.replace('<input id="email" type="email">', '<input id="email" name="email" type="email" autocomplete="email" required>')
+        body = body.replace('<input id="company" type="text">', '<input id="company" name="company" type="text" autocomplete="organization">')
+        body = body.replace('<select id="topic">', '<select id="topic" name="topic">')
+        body = body.replace('<textarea id="message" rows="6">', '<textarea id="message" name="message" rows="6" required>')
+    if key == "Board":
+        cta = body.rfind('<div style="background:#14201B')
+        faq = ('<section aria-labelledby="bfaq" style="padding:96px 72px;display:flex;flex-wrap:wrap;gap:56px">'
+               '<h2 id="bfaq" style="flex:1 1 300px;margin:0;font-family:\'Cormorant Garamond\',serif;font-weight:500;font-size:44px;line-height:1.05">Questions boards ask</h2>'
+               '<div style="flex:2 1 560px;min-width:0;border-top:1px solid #14201B">' +
+               "".join(f'<div style="padding:28px 0;border-bottom:1px solid #D9CFBC"><h3 style="margin:0 0 10px;font-family:\'Cormorant Garamond\',serif;font-size:28px;font-weight:600">{q}</h3>'
+                       f'<p style="margin:0;line-height:1.65;color:#2E3B35">{a}</p></div>' for q, a in BOARD_FAQ) +
+               "</div></section>")
+        body = body[:cta] + faq + body[cta:]
+        extra_ld.append(faq_ld(BOARD_FAQ))
+    if key == "Main":
+        sec = re.search(r'<section aria-labelledby="faq".*?</section>', body, re.S)
+        if sec:
+            pairs = re.findall(r"<h3[^>]*>(.*?)</h3>\s*<p[^>]*>(.*?)</p>", sec.group(0), re.S)
+            extra_ld.append(faq_ld([(strip_tags(q), strip_tags(a)) for q, a in pairs]))
+    if key == "Ventures":
+        extra_ld.append(HOTEL)
+    if "<main" not in body:
+        body = f'<main id="main">{body}</main>'
+    else:
+        body = body.replace("<main", '<main id="main"', 1)
+    body = body.replace("'Cormorant Garamond',serif", "'Cormorant Garamond',Georgia,serif")
+
+    # inline styles -> classes, with phone overrides
+    classes = {}
+
+    def cls(m):
+        st = m.group(1).strip().rstrip(";")
+        if st not in classes:
+            classes[st] = f"c{len(classes) + 1}"
+        return f'class="{classes[st]}"'
+    body = re.sub(r'(?<=\s)style="([^"]*)"', cls, body)
+    css = "".join(f".{c}{{{s}}}" for s, c in classes.items())
+    mob = "".join(f".{c}{{{r}}}" for s, c in classes.items() for r in [mobile_rule(s)] if r)
+    css = BASE_CSS.replace("\n", "") + css + f"@media(max-width:820px){{{mob}}}"
+
+    url = SITE + meta["path"]
+    page_type = "ProfilePage" if key in ("Main", "About") else "ContactPage" if key == "Contact" else "WebPage"
+    webpage = {"@type": page_type, "@id": url + "#page", "url": url, "name": meta["title"], "description": meta["desc"],
+               "isPartOf": {"@id": SITE + "/#site"}, "about": {"@id": SITE + "/#punit"}, "dateModified": TODAY}
+    if key in ("Main", "About"):
+        webpage["mainEntity"] = {"@id": SITE + "/#punit"}
+    graph = [
+        {"@type": "WebSite", "@id": SITE + "/#site", "url": SITE + "/", "name": "Punit Shah", "publisher": {"@id": SITE + "/#punit"}, "inLanguage": "en"},
+        PERSON, webpage,
+    ]
+    if key != "Main":
+        graph.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": meta["nav"], "item": url}]})
+    if key != "Ventures":
+        graph.append({"@type": "Hotel", "@id": SITE + "/#khotels", "name": "K Hotels Entebbe", "url": "https://khotels.ug/"})
+    graph += extra_ld
+    ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, separators=(",", ":"), ensure_ascii=False)
+    e = html.escape
+    og_type = "profile" if key in ("Main", "About") else "website"
+    head = (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>{e(meta["title"])}</title><meta name="description" content="{e(meta["desc"])}">'
+        f'<link rel="canonical" href="{url}"><meta name="author" content="Punit Shah">'
+        '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">'
+        '<meta name="theme-color" content="#14201B">'
+        '<link rel="preload" href="/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>'
+        '<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
+        '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
+        f'<meta property="og:type" content="{og_type}"><meta property="og:site_name" content="Punit Shah">'
+        f'<meta property="og:title" content="{e(meta["title"])}"><meta property="og:description" content="{e(meta["desc"])}">'
+        f'<meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/images/og.jpg">'
+        '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+        '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@TheShahPunit">'
+        f'<style>{css}</style><script type="application/ld+json">{ld}</script></head>'
+    )
+    page = (head + '<body><a class="skip" href="#main">Skip to content</a><div class="wrap">' +
+            header(key) + body + footer() + "</div></body></html>")
+    d = os.path.join(OUT, meta["path"].strip("/"))
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(page)
+    return len(page.encode())
+
+
+def simple_page(path, title, h1, text):
+    css = BASE_CSS.replace("\n", "")
+    page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{title}</title><meta name="robots" content="noindex">'
+            f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>{css}</style></head><body><div class="wrap">' + header(None) +
+            f'<main id="main" style="padding:96px 20px;text-align:center"><h1 style="font-family:\'Cormorant Garamond\',Georgia,serif;font-weight:500;font-size:56px;margin:0 0 16px">{h1}</h1>'
+            f'<p style="font-size:18px;line-height:1.6">{text}</p></main>' + footer() + "</div></body></html>")
+    full = os.path.join(OUT, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    open(full, "w", encoding="utf-8").write(page)
+
+
+def write(name, text):
+    open(os.path.join(OUT, name), "w", encoding="utf-8").write(text)
+
+
+def main():
+    shutil.rmtree(OUT, ignore_errors=True)
+    os.makedirs(OUT)
+    shutil.copytree(os.path.join(ROOT, "src/images"), os.path.join(OUT, "images"))
+    shutil.copytree(os.path.join(ROOT, "src/fonts"), os.path.join(OUT, "fonts"))
+    for k in PAGES:
+        print(f"{PAGES[k]['path']:20} {build_page(k) / 1024:.0f} KB")
+    simple_page("404.html", "Page not found | Punit Shah", "Page not found", 'That page does not exist. <a href="/" style="border-bottom:1px solid">Go to the home page</a>.')
+    simple_page("thanks/index.html", "Thank you | Punit Shah", "Thank you.", "Your message has been sent. I reply within 5 working days.")
+    write("favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#14201B"/><text x="32" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="30" font-weight="600" fill="#C9A35E">PS</text></svg>')
+    write("robots.txt", "User-agent: *\nAllow: /\nDisallow: /thanks/\n\n" + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in CRAWLERS) + f"Sitemap: {SITE}/sitemap.xml\n")
+    write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+          "".join(f"<url><loc>{SITE}{m['path']}</loc><lastmod>{TODAY}</lastmod></url>\n" for m in PAGES.values()) + "</urlset>\n")
+    write("_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n"
+          "/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/images/*\n  Cache-Control: public, max-age=2592000\n")
+    write("llms.txt", open(os.path.join(ROOT, "src/llms.txt"), encoding="utf-8").read())
+
+
+if __name__ == "__main__":
+    main()
