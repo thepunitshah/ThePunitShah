@@ -149,7 +149,7 @@ input,select,textarea{font-family:inherit;font-size:16px;padding:14px;border:1px
 label{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#4A564F}
 button{font-family:inherit}
 .hp{position:absolute;left:-9999px}
-.logo{height:72px;width:auto;max-width:min(190px,100%);object-fit:contain;mix-blend-mode:multiply;align-self:flex-start;margin-bottom:12px;display:block}
+.logo{height:72px;width:auto;max-width:min(190px,100%);object-fit:contain;align-self:flex-start;margin-bottom:12px;display:block}
 .go{display:inline-block;margin-top:14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:3px;align-self:flex-start}
 .reel{position:relative;display:block;aspect-ratio:9/16;overflow:hidden;background:#14201B;color:#fff}.reel:hover{color:#fff}
 .reel img{width:100%;height:100%;object-fit:cover;display:block}
