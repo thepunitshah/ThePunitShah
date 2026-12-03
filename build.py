@@ -54,6 +54,10 @@ BLOBS = {
     "dc92922817ab315b9e7847d847352be7": "k-hotels-team",
 }
 REMOTE = {
+    "Awards/image00010.png": "award-east-africa-brand-quality",
+    "Awards/20250523_152556%20copy.png": "award-gulf-achievers-2024",
+    "Awards/image00011.png": "award-peoples-choice-2022",
+    "Awards/20250523_152618%2011.png": "award-international-business-summit-2022",
     "images/Next%20Media%20Uganda%20Visit.jpg": "next-media-uganda-visit",
     "images/Big%20FM%20feature%20for%20City%20One.jpg": "big-fm-city-one",
     "images/Repatriation%20charter%20permissions.jpg": "repatriation-charters-2020",
@@ -67,6 +71,42 @@ SOCIAL = [
     ("X", "https://x.com/TheShahPunit"),
     ("Threads", "https://www.threads.com/@thepunitshah"),
 ]
+VENTURES = {
+    "K Hotels": ("logo-k-hotels", "https://khotels.ug/"),
+    "Emiboozi": ("logo-emiboozi", "http://emiboozibyk.com"),
+    "Yuti Breweriies": ("logo-yuti-breweriies", "https://www.ybl.ug/"),
+    "City One Tourism": ("logo-city-one", "https://www.cityonetours.com/"),
+    "City One Tourism and Travel": ("logo-city-one", "https://www.cityonetours.com/"),
+    "By Kurators": ("logo-by-kurators", "https://bykurators.com/"),
+    "LumiLife": ("logo-lumilife", "http://lumilife.ae"),
+    "Rudra Agro": ("logo-rudra-agro", "https://www.rudraagro.com"),
+    "White Rose": ("logo-white-rose", "https://www.whiterose.com"),
+    "White Rose General Trading": ("logo-white-rose", "https://www.whiterose.com"),
+    "White Rose General Trading LLC": ("logo-white-rose", "https://www.whiterose.com"),
+}
+REELS = json.load(open(os.path.join(ROOT, "src/reels.json")))
+SIZES = [(12, 12), (13, 13), (15, 14), (17, 16), (19, 18), (21, 20), (24, 24), (28, 28), (32, 32), (44, 44), (52, 52), (64, 64), (999, 80)]
+
+
+def normalise(style):
+    """Snap the design's many text sizes onto one type scale."""
+    def size(m):
+        v = int(m.group(1))
+        return "font-size:%dpx" % next(t for lim, t in SIZES if v <= lim)
+
+    def lh(m):
+        v = float(m.group(1))
+        return "line-height:%s" % ("1" if v <= 1.05 else "1.2" if v <= 1.3 else "1.6")
+    style = re.sub(r"font-size:(\d+)px", size, style)
+    return re.sub(r"line-height:([\d.]+)(?![\d.]*px)", lh, style)
+
+
+def logo(name):
+    key, _ = VENTURES[name]
+    w, h, _ = IMG[key]
+    return f'<img class="logo" src="/images/{key}.webp" width="{w}" height="{h}" alt="{name} logo" loading="lazy" decoding="async">'
+
+
 HOME_VIDEOS = [
     ("hH07GIoHx1c", "The real challenges of building in two countries"),
     ("mbK_YUZWMe8", "Our best employee left for a competitor"),
@@ -88,7 +128,7 @@ BASE_CSS = """
 @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-display:swap;src:url(/fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2')}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;background:#F6F1E7;color:#14201B;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:#F6F1E7;color:#14201B;font-size:16px;line-height:1.6;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}a:hover{color:#B08A4E}
 :focus-visible{outline:2px solid #B08A4E;outline-offset:3px}
 img{max-width:100%;height:auto}
@@ -104,11 +144,18 @@ h1,h2,h3{text-wrap:balance}
 .vid{display:flex;flex-direction:column;gap:10px;color:#14201B}
 .vid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#E4DAC4}
 .vid small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6B5B35}
-.vid b{font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;font-weight:600;line-height:1.15}
+.vid b{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:600;line-height:1.2}
 input,select,textarea{font-family:inherit;font-size:16px;padding:14px;border:1px solid #B9AE96;background:#FBF8F1;color:#14201B;width:100%}
 label{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#4A564F}
 button{font-family:inherit}
 .hp{position:absolute;left:-9999px}
+.logo{height:64px;width:auto;max-width:180px;object-fit:contain;background:#fff;padding:8px 12px;align-self:flex-start;margin-bottom:12px;display:block}
+.go{display:inline-block;margin-top:14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:3px;align-self:flex-start}
+.reel{position:relative;display:block;aspect-ratio:9/16;overflow:hidden;background:#14201B;color:#fff}.reel:hover{color:#fff}
+.reel img{width:100%;height:100%;object-fit:cover;display:block}
+.reel span{position:absolute;left:0;right:0;bottom:0;padding:56px 14px 14px;background:linear-gradient(transparent,rgba(10,16,13,.92) 55%);display:flex;flex-direction:column;gap:6px}
+.reel small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#E4DAC4}
+.reel b{font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-weight:600;line-height:1.2}
 @media(max-width:820px){.hd{padding:16px 20px}.ft{padding:32px 20px}.nav{gap:4px 16px;font-size:13px}.brand{font-size:24px}}
 """
 
@@ -153,6 +200,8 @@ def mobile_rule(style):
 def picture(name, alt, style, eager=False):
     w, h, sw = IMG[name]
     attrs = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
+    if not os.path.exists(os.path.join(ROOT, "src/images", name + "-700.webp")):
+        return f'<img src="/images/{name}.webp" width="{w}" height="{h}" alt="{alt}" {attrs} style="{style}">'
     return (f'<img src="/images/{name}.webp" srcset="/images/{name}-700.webp {sw}w, /images/{name}.webp {w}w" '
             f'sizes="(max-width:820px) 100vw, 50vw" width="{w}" height="{h}" alt="{alt}" {attrs} style="{style}">')
 
@@ -250,6 +299,32 @@ def build_page(key):
     body = re.sub(
         r'<a href="https://www\.youtube\.com/watch\?v=([\w-]{11})" target="_blank" rel="noopener" style="aspect-ratio:16/10;[^"]*"><span[^>]*>([^<]*)</span><span[^>]*>([^<]*)</span></a>',
         lambda m: video_card(m.group(1), m.group(2), m.group(3)), body)
+    # Instagram reels with their cover image
+    def reel(m):
+        name = REELS[m.group(1)]
+        w, h, _ = IMG[name]
+        return (f'<a class="reel" href="https://www.instagram.com/reel/{m.group(1)}/" target="_blank" rel="noopener">'
+                f'<img src="/images/{name}.webp" width="{w}" height="{h}" alt="" loading="lazy" decoding="async">'
+                f'<span><small>{m.group(2)}</small><b>{m.group(3)}</b></span></a>')
+    body = re.sub(
+        r'<a href="https://www\.instagram\.com/reel/([\w-]+)/" target="_blank" rel="noopener" style="aspect-ratio:9/14;[^"]*"><span[^>]*>([^<]*)</span><span[^>]*>([^<]*)</span></a>',
+        reel, body)
+    # venture cards: logo plus a link to the business website
+    def home_card(m):
+        name = m.group(3)
+        if name not in VENTURES:
+            return m.group(0)
+        return (f'<a href="{VENTURES[name][1]}" target="_blank" rel="noopener" style="{m.group(1)};color:inherit">{logo(name)}'
+                f'<div style="{m.group(2)}">{name}</div>{m.group(4)}<span class="go">Visit website</span></a>')
+    body = re.sub(r'<div style="(background:#F6F1E7;padding:28px;[^"]*)"><div style="([^"]*)">([^<]+)</div>(<div[^>]*>[^<]*</div>)</div>', home_card, body)
+
+    def venture_card(m):
+        name = html.unescape(m.group(3)).strip()
+        if name not in VENTURES:
+            return m.group(0)
+        return (f'{m.group(1)}{logo(name)}{m.group(2)}{m.group(3)}{m.group(4)}'
+                f'<a class="go" href="{VENTURES[name][1]}" target="_blank" rel="noopener">Visit website</a>{m.group(5)}')
+    body = re.sub(r'(<article style="background:#EBE2CE;padding:32px">)(<h3[^>]*>)([^<]+)(</h3>.*?)(</article>)', venture_card, body, flags=re.S)
     hv = iter(HOME_VIDEOS)
 
     def home_vid(m):
@@ -305,7 +380,7 @@ def build_page(key):
     classes = {}
 
     def cls(m):
-        st = m.group(1).strip().rstrip(";")
+        st = normalise(m.group(1).strip().rstrip(";"))
         if st not in classes:
             classes[st] = f"c{len(classes) + 1}"
         return f'class="{classes[st]}"'
