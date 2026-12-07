@@ -13,6 +13,7 @@ IMG = json.load(open(os.path.join(ROOT, "src/images.json")))
 _SITE = json.load(open(os.path.join(ROOT, "src/site.json")))
 CONTACT = _SITE["contact_email"]
 GA_ID = _SITE.get("ga_measurement_id", "")
+FORM_KEY = _SITE["web3forms_access_key"]
 GA_TAG = (f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>'
           f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA_ID}')</script>") if GA_ID else ""
 CRAWLERS = json.load(open(os.path.join(ROOT, "src/crawlers.json")))
@@ -384,15 +385,20 @@ def build_page(key):
                  'var t=this.previousElementSibling.textContent;navigator.clipboard&&navigator.clipboard.writeText(t);this.textContent="Copied"})</script>')
     if key == "Contact":
         body = body.replace("[5] working days", "5 working days")
-        body = body.replace('<form style="', '<form name="contact" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company_site" style="')
+        body = body.replace('<form style="', '<form id="contact-form" method="POST" action="https://api.web3forms.com/submit" style="')
         body = body.replace('<div style="display:flex;flex-direction:column;gap:8px"><label for="name">',
-                            '<input type="hidden" name="form-name" value="contact"><p class="hp"><label>Leave empty <input name="company_site" tabindex="-1" autocomplete="off"></label></p>'
+                            '<input type="hidden" name="access_key" value="' + FORM_KEY + '"><input type="hidden" name="subject" value="New enquiry from thepunitshah.com"><input type="hidden" name="from_name" value="thepunitshah.com"><input type="hidden" name="redirect" value="https://thepunitshah.com/thanks/"><p class="hp"><label>Leave empty <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></p><p id="form-msg" role="alert" style="margin:0;color:#8A2B1D" hidden></p>'
                             '<div style="display:flex;flex-direction:column;gap:8px"><label for="name">', 1)
         body = body.replace('<input id="name" type="text">', '<input id="name" name="name" type="text" autocomplete="name" required>')
         body = body.replace('<input id="email" type="email">', '<input id="email" name="email" type="email" autocomplete="email" required>')
         body = body.replace('<input id="company" type="text">', '<input id="company" name="company" type="text" autocomplete="organization">')
         body = body.replace('<select id="topic">', '<select id="topic" name="topic">')
         body = body.replace('<textarea id="message" rows="6">', '<textarea id="message" name="message" rows="6" required>')
+        body += ('<script>(function(){var f=document.getElementById("contact-form");if(!f||!window.fetch)return;var m=document.getElementById("form-msg"),b=f.querySelector("button[type=submit]");'
+                 'f.addEventListener("submit",function(e){e.preventDefault();b.disabled=true;b.textContent="Sending";m.hidden=true;'
+                 'fetch(f.action,{method:"POST",headers:{Accept:"application/json"},body:new FormData(f)}).then(function(r){return r.json()}).then(function(d){'
+                 'if(d.success){if(window.gtag)gtag("event","generate_lead",{form:"contact"});location.href="/thanks/"}else{throw 0}}).catch(function(){'
+                 'b.disabled=false;b.textContent="Send message";m.textContent="Sorry, that did not send. Please email ' + CONTACT + ' instead.";m.hidden=false})})})()</script>')
     if key == "Board":
         cta = body.rfind('<div style="background:#14201B')
         faq = ('<section aria-labelledby="bfaq" style="padding:96px 72px;display:flex;flex-wrap:wrap;gap:56px">'
