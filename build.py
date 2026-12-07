@@ -528,7 +528,7 @@ def main():
     write("robots.txt", "User-agent: *\nAllow: /\nDisallow: /thanks/\n\n" + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in CRAWLERS) + f"Sitemap: {SITE}/sitemap.xml\n")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
           "".join(f"<url><loc>{SITE}{m['path']}</loc><lastmod>{TODAY}</lastmod></url>\n" for m in PAGES.values()) + "</urlset>\n")
-    write("_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n"
+    write("_headers", "https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n"
           "/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/images/*\n  Cache-Control: public, max-age=2592000\n/video/*\n  Cache-Control: public, max-age=2592000\n")
     write("llms.txt", open(os.path.join(ROOT, "src/llms.txt"), encoding="utf-8").read())
 
