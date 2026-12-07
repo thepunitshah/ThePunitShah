@@ -10,7 +10,11 @@ OUT = os.path.join(ROOT, "public")
 SITE = "https://thepunitshah.com"
 TODAY = datetime.date.today().isoformat()
 IMG = json.load(open(os.path.join(ROOT, "src/images.json")))
-CONTACT = json.load(open(os.path.join(ROOT, "src/site.json")))["contact_email"]
+_SITE = json.load(open(os.path.join(ROOT, "src/site.json")))
+CONTACT = _SITE["contact_email"]
+GA_ID = _SITE.get("ga_measurement_id", "")
+GA_TAG = (f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>'
+          f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA_ID}')</script>") if GA_ID else ""
 CRAWLERS = json.load(open(os.path.join(ROOT, "src/crawlers.json")))
 
 PAGES = {
@@ -121,6 +125,25 @@ BOARD_FAQ = [
      "Punit has operated in the UAE and Uganda at the same time for more than a decade. He brings first-hand experience of licensing, currency, supply chain, hiring and service standards in both markets."),
 ]
 
+VENTURES_FAQ = [
+    ("Which businesses does Punit Shah run?",
+     "Eight, across Uganda and the UAE: K Hotels, Emiboozi, Yuti Breweriies, City One Tourism and Travel, By Kurators, LumiLife, Rudra Agro and White Rose General Trading."),
+    ("What is K Hotels Entebbe?",
+     "A four-star hotel with 48 rooms and suites in Entebbe, Uganda. It opened in 2018 and reached an operating profit within nine months. It is ranked number one of 65 hotels in Entebbe on Tripadvisor and was named in Tripadvisor's Top 25 Hotels in Africa in 2022 and 2023."),
+    ("Why did Punit build a four-star hotel and not a five-star one?",
+     "Most visitors to Uganda travel for business or family, not for a luxury holiday. A well-run four-star hotel fits what they can spend every week of the year, and 48 rooms can be filled and run to standard every day."),
+    ("What is Emiboozi?",
+     "A restobar in Entebbe, ranked number one of 76 places to eat in the town on Tripadvisor. Punit started it because guests loved the service at K Hotels and wanted the same care at a price they could come back to often."),
+    ("What does Yuti Breweriies make?",
+     "Yuti Breweriies makes Torrero liqueur in Uganda. Torrero won the People's Choice Quality Award in 2021 and 2022 and was a Platinum winner at the East Africa Brand Quality Awards 2024/25. Punit sits on its board."),
+    ("Which business came first?",
+     "City One Tourism and Travel, started in Dubai in 2012. In 2020 it organised repatriation flights when borders closed."),
+    ("How many people do the businesses employ?",
+     "About 600 people directly, plus more than 150 jobs with the vendors who serve them. In Uganda one earner supports about four people, so the businesses support more than 3,000 people."),
+    ("How do I reach one of the businesses?",
+     'Each business on this page links to its own website. For partnerships, supply or investment conversations, write to Punit through the <a href="/contact/" style="border-bottom:1px solid">contact page</a>.'),
+]
+
 BASE_CSS = """
 @font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/inter-latin-wght-normal.woff2) format('woff2')}
 @font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2')}
@@ -141,6 +164,7 @@ h1,h2,h3{text-wrap:balance}
 .nav a{padding:6px 0;border-bottom:1px solid transparent}.nav a[aria-current]{border-bottom-color:#B08A4E}
 .ft{padding:40px 72px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;font-size:13px;color:#4A564F;border-top:1px solid #D9CFBC}
 .ft nav{display:flex;flex-wrap:wrap;gap:10px 22px}
+video.clip{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;display:block;background:#14201B}
 .vid{display:flex;flex-direction:column;gap:10px;color:#14201B}
 .vid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#E4DAC4}
 .vid small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6B5B35}
@@ -386,6 +410,30 @@ def build_page(key):
             extra_ld.append(faq_ld([(strip_tags(q), strip_tags(a)) for q, a in pairs]))
     if key == "Ventures":
         extra_ld.append(HOTEL)
+        vfaq = ('<section aria-labelledby="vfaq" style="padding:96px 72px;display:flex;flex-wrap:wrap;gap:56px">'
+                '<h2 id="vfaq" style="flex:1 1 300px;margin:0;font-family:\'Cormorant Garamond\',serif;font-weight:500;font-size:44px;line-height:1.05">Questions about the businesses</h2>'
+                '<div style="flex:2 1 560px;min-width:0;border-top:1px solid #14201B">' +
+                "".join(f'<div style="padding:28px 0;border-bottom:1px solid #D9CFBC"><h3 style="margin:0 0 10px;font-family:\'Cormorant Garamond\',serif;font-size:28px;font-weight:600">{q}</h3>'
+                        f'<p style="margin:0;line-height:1.65;color:#2E3B35">{a}</p></div>' for q, a in VENTURES_FAQ) +
+                "</div></section>")
+        end = body.rfind("</main>")
+        body = (body[:end] + vfaq + body[end:]) if end >= 0 else body + vfaq
+        extra_ld.append(faq_ld([(q, strip_tags(a)) for q, a in VENTURES_FAQ]))
+    if key == "Press":
+        def clip(n, cap):
+            return (f'<figure style="margin:0;display:flex;flex-direction:column;gap:8px"><video class="clip" muted loop playsinline preload="none" poster="/images/{n}.webp" width="720" height="1280" aria-label="{cap}">'
+                    f'<source src="/video/{n}.mp4" type="video/mp4"></video><figcaption style="font-size:12px;color:#6B5B35">{cap}</figcaption></figure>')
+        stage = ('<section aria-labelledby="stage" style="padding:0 72px 88px;display:flex;flex-wrap:wrap;gap:56px">'
+                 '<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:16px"><h2 id="stage" style="margin:0;font-family:\'Cormorant Garamond\',serif;font-weight:500;font-size:44px;line-height:1.05">On stage</h2>'
+                 '<p style="margin:0;line-height:1.65;color:#2E3B35">Punit speaks to founders, hotel teams and business groups in Dubai and Uganda. To book him, use the contact page.</p></div>'
+                 '<div style="flex:2 1 560px;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:640px">'
+                 + clip("speaking-room", "Punit Shah speaking to a business group") + clip("speaking-panel", "Punit Shah on a studio panel") + '</div></section>')
+        at = body.find('<section style="background:#EBE2CE;padding:88px 72px;display:flex;flex-direction:column;gap:32px">')
+        assert at > 0
+        body = body[:at] + stage + body[at:]
+        body += ('<script>if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){'
+                 'if(e.isIntersecting){e.target.play().catch(function(){})}else{e.target.pause()}})},{threshold:.4});'
+                 'document.querySelectorAll("video.clip").forEach(function(v){io.observe(v)})}</script>')
     if "<main" not in body:
         body = f'<main id="main">{body}</main>'
     else:
@@ -440,7 +488,7 @@ def build_page(key):
         f'<meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/images/og.jpg">'
         '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
         '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@TheShahPunit">'
-        f'<style>{css}</style><script type="application/ld+json">{ld}</script></head>'
+        f'<style>{css}</style><script type="application/ld+json">{ld}</script>{GA_TAG}</head>'
     )
     page = (head + '<body><a class="skip" href="#main">Skip to content</a><div class="wrap">' +
             header(key) + body + footer() + "</div></body></html>")
@@ -471,6 +519,7 @@ def main():
     os.makedirs(OUT)
     shutil.copytree(os.path.join(ROOT, "src/images"), os.path.join(OUT, "images"))
     shutil.copytree(os.path.join(ROOT, "src/fonts"), os.path.join(OUT, "fonts"))
+    shutil.copytree(os.path.join(ROOT, "src/video"), os.path.join(OUT, "video"))
     for k in PAGES:
         print(f"{PAGES[k]['path']:20} {build_page(k) / 1024:.0f} KB")
     simple_page("404.html", "Page not found | Punit Shah", "Page not found", 'That page does not exist. <a href="/" style="border-bottom:1px solid">Go to the home page</a>.')
@@ -480,7 +529,7 @@ def main():
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
           "".join(f"<url><loc>{SITE}{m['path']}</loc><lastmod>{TODAY}</lastmod></url>\n" for m in PAGES.values()) + "</urlset>\n")
     write("_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n"
-          "/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/images/*\n  Cache-Control: public, max-age=2592000\n")
+          "/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/images/*\n  Cache-Control: public, max-age=2592000\n/video/*\n  Cache-Control: public, max-age=2592000\n")
     write("llms.txt", open(os.path.join(ROOT, "src/llms.txt"), encoding="utf-8").read())
 
 
