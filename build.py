@@ -242,11 +242,18 @@ def video_card(vid, label, title):
             f'<small>{label}</small><b>{title}</b></a>')
 
 
+NAV = [("About", "About", "/about/"), ("Ventures", "Ventures", "/ventures/"), ("Board", "Board and Advisory", "/board-advisory/"),
+       ("Insights", "Insights", "/insights/"), ("Press", "Press", "/press/"), ("Contact", "Contact", "/contact/")]
+NAV_PARENT = {"Mentorship": "Board", "Series": "Insights"}
+
+
 def header(cur):
+    cur = NAV_PARENT.get(cur, cur)
     links = "".join(
-        f'<a href="{PAGES[k]["path"]}"' + (' aria-current="page"' if k == cur else "") + f'>{PAGES[k]["nav"]}</a>'
-        for k in ORDER)
+        f'<a href="{p}"' + (' class="cta"' if k == "Contact" else "") + (' aria-current="page"' if k == cur else "") + f'>{label}</a>'
+        for k, label, p in NAV)
     return (f'<header class="hd"><a class="brand" href="/"><img src="/images/ps-logo.webp" width="57" height="38" alt="PS monogram">Punit Shah</a>'
+            f'<input class="mt" type="checkbox" id="mt" aria-label="Open menu"><label class="mb" for="mt">Menu</label>'
             f'<nav class="nav" aria-label="Main">{links}</nav></header>')
 
 
@@ -254,7 +261,7 @@ def footer():
     soc = "".join(f'<a href="{u}" target="_blank" rel="me noopener">{n}</a>' for n, u in SOCIAL)
     return (f'<footer class="ft"><div><img src="/images/ps-logo.webp" width="66" height="44" alt="" loading="lazy">Punit Shah. Hotelier and entrepreneur, Dubai and Uganda.<br>'
             f'<a href="mailto:{CONTACT}">{CONTACT}</a><br>© {TODAY[:4]} Punit Shah.</div>'
-            f'<nav aria-label="Social">{soc}</nav></footer>')
+            f'<nav aria-label="More pages"><a href="/mentorship/">Mentorship</a><a href="/series/">Video series</a><a href="/insights/#articles">Articles</a>{soc}</nav></footer>')
 
 
 PERSON = {

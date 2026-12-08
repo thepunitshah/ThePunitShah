@@ -33,19 +33,22 @@ img{max-width:100%;height:auto}
 h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
 .skip{position:absolute;left:-999px;top:0;background:#0B2340;color:#fff;padding:12px 18px;z-index:9}.skip:focus{left:8px;top:8px}
 .wrap{max-width:1440px;margin:0 auto;display:flex;flex-direction:column;background:#FAF9F6}
-.hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:16px 72px;background:#0B2340;color:#fff}
+.hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:14px 72px;background:#0B2340;color:#fff}
+.mt{position:absolute;opacity:0;width:1px;height:1px}.mb{display:none;cursor:pointer;color:#fff;letter-spacing:0;font-weight:600;font-size:15px;padding:9px 16px;box-shadow:inset 0 0 0 1px #5C6E86}
+.mt:focus-visible+.mb{outline:2px solid #D4B06E;outline-offset:3px}
 .brand{display:flex;align-items:center;gap:14px;font-family:'Besley',Georgia,serif;font-size:21px;font-weight:500;letter-spacing:-.01em;color:#fff}
 .brand:hover{color:#fff}.brand img{height:38px;width:auto;display:block}
-.nav{display:flex;flex-wrap:wrap;gap:4px 26px;font-size:15px;font-weight:500}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 30px;font-size:15px;font-weight:500}
+.nav a.cta{color:#0B2340;background:#D4B06E;padding:9px 18px;border:0;font-weight:600}.nav a.cta:hover{background:#E2C48B;color:#0B2340}
 .nav a{padding:6px 0;color:#C9D1DC;border-bottom:2px solid transparent}.nav a:hover{color:#fff}.nav a[aria-current]{color:#fff;border-bottom-color:#D4B06E}
 .ft{padding:56px 72px;display:flex;flex-wrap:wrap;gap:28px 56px;justify-content:space-between;align-items:flex-start;font-size:15px;background:#0B2340;color:#C9D1DC}
 .ft img{height:44px;width:auto;display:block;margin-bottom:16px}.ft a:hover{color:#D4B06E}
 .ft nav{display:flex;flex-wrap:wrap;gap:10px 24px;max-width:520px}
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:#0B2340;color:#fff;min-height:640px}
-.hero-t{padding:72px 72px 64px;display:flex;flex-direction:column;justify-content:flex-end;gap:24px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;background:#0B2340;color:#fff;padding:0 72px;gap:24px;border-top:1px solid #1B3557}
+.hero-t{padding:56px 0;display:flex;flex-direction:column;justify-content:center;gap:24px}
 .hero h1{margin:0;font-family:'Besley',Georgia,serif;font-weight:500;font-size:68px;line-height:1.04;letter-spacing:-.02em}
 .hero p{margin:0;font-size:19px;line-height:1.55;max-width:540px;color:#C9D1DC}
-.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;display:block;min-height:0}
+.hero img{width:100%;max-width:600px;height:auto;display:block;align-self:end;justify-self:center}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
 .btn{display:inline-block;padding:15px 26px;font-weight:600;font-size:16px;background:#D4B06E;color:#0B2340}.btn:hover{background:#E2C48B;color:#0B2340}
 .btn.ghost{background:none;color:#fff;box-shadow:inset 0 0 0 1px #5C6E86}.btn.ghost:hover{box-shadow:inset 0 0 0 1px #D4B06E;color:#fff}
@@ -93,8 +96,8 @@ button{font-family:inherit}
 .reel span{position:absolute;left:0;right:0;bottom:0;padding:56px 14px 14px;background:linear-gradient(transparent,rgba(6,20,38,.94) 55%);display:flex;flex-direction:column;gap:6px}
 .reel small{font-size:12px;font-weight:600;color:#D4B06E}
 .reel b{font-family:'Besley',Georgia,serif;font-size:18px;font-weight:500;line-height:1.2}
-@media(max-width:820px){.hd{padding:14px 20px}.ft{padding:40px 20px}.nav{gap:2px 18px;font-size:14px}.brand{font-size:19px}.brand img{height:32px}
-.hero{grid-template-columns:minmax(0,1fr);min-height:0}.hero-t{padding:40px 20px 36px;order:2}.hero h1{font-size:40px}.hero p{font-size:17px}.hero img{height:auto;aspect-ratio:4/4.4}
+@media(max-width:820px){.hd{padding:12px 20px}.ft{padding:40px 20px}.mb{display:block}.nav{display:none;flex-direction:column;align-items:flex-start;width:100%;gap:0;font-size:17px;padding:8px 0 12px}.mt:checked~.nav{display:flex}.nav a{padding:11px 0;width:100%;border-bottom:1px solid #1B3557}.nav a.cta{width:auto;margin-top:14px;padding:12px 20px}.brand{font-size:19px}.brand img{height:32px}
+.hero{grid-template-columns:minmax(0,1fr);padding:0 20px;gap:0}.hero-t{padding:36px 0 8px}.hero h1{font-size:40px}.hero p{font-size:17px}.hero img{max-width:380px}
 .band img{height:300px}.band figcaption{padding:10px 20px 0}.shots{grid-template-columns:minmax(0,1fr);padding:0 20px 56px}
 .posts{padding:56px 20px}.posts h2{font-size:26px}.grid{grid-template-columns:minmax(0,1fr)}
 .art{padding:40px 20px 28px}.art h1{font-size:32px}.art .dek{font-size:18px}.art-img{padding:0}.prose{padding:28px 20px 56px;font-size:18px}.prose h2{font-size:24px}
@@ -130,7 +133,7 @@ def retheme(body):
 
 
 def hero(picture):
-    pic = picture("punit-shah-arms-crossed", "Punit Shah, founder and CEO of K Hotels Entebbe", "", True)
+    pic = picture("punit-shah-hero", "Punit Shah, founder and CEO of K Hotels Entebbe", "", True)
     pic = pic.replace(' style=""', "").replace("50vw", "45vw")
     return ('<section class="hero"><div class="hero-t"><h1>East Africa\'s four-star hotel maverick.</h1>'
             '<p>I built K Hotels into the number one hotel in Entebbe and one of Tripadvisor\'s top 25 in Africa. '
