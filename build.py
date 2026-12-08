@@ -31,7 +31,7 @@ PAGES = {
         title="Ventures | K Hotels Entebbe and Seven More Businesses | Punit Shah",
         desc="K Hotels Entebbe, Emiboozi, Yuti Breweriies, City One Tourism and Travel, By Kurators, LumiLife, Rudra Agro and White Rose: the businesses Punit Shah has built."),
     "Board": dict(path="/board-advisory/", nav="Board and Advisory",
-        title="Board and Advisory Roles | Hospitality, Gulf and East Africa | Punit Shah",
+        title="Board and Advisory Roles in Hospitality | Punit Shah",
         desc="Punit Shah takes non-executive director and advisory board roles in hospitality, travel and consumer businesses across the Gulf and East Africa."),
     "Mentorship": dict(path="/mentorship/", nav="Mentorship",
         title="Mentorship for Founders in East Africa and the Gulf | Punit Shah",
@@ -40,7 +40,7 @@ PAGES = {
         title="Building Beyond Borders | Video Series by Punit Shah",
         desc="Short, honest videos from Punit Shah on running a hotel and building companies across Uganda and the UAE."),
     "Insights": dict(path="/insights/", nav="Insights",
-        title="Insights on Four-Star Hotels, People and Building Across Borders | Punit Shah",
+        title="Insights on Four-Star Hotels in East Africa | Punit Shah",
         desc="Lessons from Punit Shah on four-star hotels in East Africa, leading people, and building across the UAE and Uganda."),
     "Press": dict(path="/press/", nav="Press",
         title="Press Kit and Speaking | Punit Shah",
@@ -261,13 +261,15 @@ def footer():
     soc = "".join(f'<a href="{u}" target="_blank" rel="me noopener">{n}</a>' for n, u in SOCIAL)
     return (f'<footer class="ft"><div><img src="/images/ps-logo.webp" width="66" height="44" alt="" loading="lazy">Punit Shah. Hotelier and entrepreneur, Dubai and Uganda.<br>'
             f'<a href="mailto:{CONTACT}">{CONTACT}</a><br>© {TODAY[:4]} Punit Shah.</div>'
-            f'<nav aria-label="More pages"><a href="/mentorship/">Mentorship</a><a href="/series/">Video series</a><a href="/insights/#articles">Articles</a>{soc}</nav></footer>')
+            f'<nav aria-label="More pages"><a href="/mentorship/">Mentorship</a><a href="/series/">Video series</a><a href="/insights/#articles">Articles</a><a href="/privacy/">Privacy</a>{soc}</nav></footer>')
 
 
 PERSON = {
     "@type": "Person", "@id": SITE + "/#punit", "name": "Punit Shah", "url": SITE + "/",
     "image": SITE + "/images/punit-shah-hotelier.webp",
     "jobTitle": "Founder and CEO, K Hotels",
+    "alternateName": ["Punit Hiten Shah", "ThePunitShah"],
+    "disambiguatingDescription": "Dubai-based founder and CEO of K Hotels Entebbe, Uganda. Not the United States hotelier of the same name.",
     "description": "Dubai-based hotelier and entrepreneur. Founder and CEO of K Hotels, the number one hotel in Entebbe, Uganda on TripAdvisor. Operates eight businesses across Uganda and the UAE and takes board and advisory roles in hospitality, travel and consumer businesses.",
     "email": CONTACT,
     "homeLocation": {"@type": "City", "name": "Dubai, United Arab Emirates"},
@@ -305,7 +307,7 @@ HEAD_LINKS = ('<meta name="theme-color" content="#0B2340">'
 def build_article(a):
     e = html.escape
     url = f"{SITE}/insights/{a['slug']}/"
-    title = f"{a['title']} | Punit Shah"
+    title = a["title"] if len(a["title"]) > 48 else f"{a['title']} | Punit Shah"
     img = f"{SITE}/images/{a['image'] or 'og'}.{'webp' if a['image'] else 'jpg'}"
     graph = [PERSON, {"@type": "BlogPosting", "@id": url + "#article", "headline": a["title"], "description": a["dek"],
                       "datePublished": a["date"], "dateModified": a["date"], "author": {"@id": SITE + "/#punit"},
@@ -559,7 +561,7 @@ def simple_page(path, title, h1, text):
     page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{title}</title><meta name="robots" content="noindex">' +
             HEAD_LINKS + f'<style>{css}</style></head><body><div class="wrap">' + header(None) +
-            f'<main id="main" style="padding:96px 20px;text-align:center"><h1 style="font-family:\'Besley\',Georgia,serif;font-weight:500;font-size:44px;letter-spacing:-.02em;margin:0 0 16px">{h1}</h1>'
+            f'<main id="main" style="padding:96px 20px;text-align:center;max-width:760px;margin:0 auto"><h1 style="font-family:\'Besley\',Georgia,serif;font-weight:500;font-size:44px;letter-spacing:-.02em;margin:0 0 16px">{h1}</h1>'
             f'<p style="font-size:18px;line-height:1.6">{text}</p></main>' + footer() + "</div></body></html>")
     full = os.path.join(OUT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -579,6 +581,14 @@ def main():
     for k in PAGES:
         print(f"{PAGES[k]['path']:20} {build_page(k) / 1024:.0f} KB")
     simple_page("404.html", "Page not found | Punit Shah", "Page not found", 'That page does not exist. <a href="/" style="border-bottom:1px solid">Go to the home page</a>.')
+    simple_page("privacy/index.html", "Privacy | Punit Shah", "Privacy",
+                'This site is run by Punit Shah. If you use the contact form, your name, email, company and message are sent to me by email through Web3Forms, '
+                'and I use them only to reply to you. The site uses Google Analytics to count visits and see which pages are read; it sets cookies to do that. '
+                'I do not sell or share your details. To ask what I hold about you, or to have it deleted, write to '
+                f'<a href="mailto:{CONTACT}" style="border-bottom:1px solid">{CONTACT}</a>.')
+    write("_redirects", "".join(f"/{a} {b} 301\n" for a, b in [
+        ("about.html", "/about/"), ("ventures.html", "/ventures/"), ("series.html", "/series/"), ("insights.html", "/insights/"),
+        ("passions.html", "/about/"), ("media.html", "/press/"), ("contact.html", "/contact/")]))
     simple_page("thanks/index.html", "Thank you | Punit Shah", "Thank you.", "Your message has been sent. I reply within 5 working days.")
     for a in ARTICLES:
         build_article(a)

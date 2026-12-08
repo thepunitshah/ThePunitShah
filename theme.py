@@ -7,7 +7,7 @@ import html
 import re
 
 NAVY, GOLD, DEEP_GOLD, PAPER, STONE, LINE, BODY, MUTED, ON_DARK = (
-    "#0B2340", "#D4B06E", "#8A6A2B", "#FAF9F6", "#EEEAE1", "#DCD6C8", "#3D4756", "#5C6676", "#C9D1DC")
+    "#0B2340", "#D4B06E", "#75581F", "#FAF9F6", "#EEEAE1", "#DCD6C8", "#3D4756", "#5C6676", "#C9D1DC")
 DISPLAY = "'Besley',Georgia,'Times New Roman',serif"
 
 # old design colour -> new
@@ -27,7 +27,7 @@ CSS = """
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:#FAF9F6;color:#0B2340;font-size:17px;line-height:1.6;font-family:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}a:hover{color:#8A6A2B}
+a{color:inherit;text-decoration:none}a:hover{color:#75581F}
 :focus-visible{outline:2px solid #D4B06E;outline-offset:3px}
 img{max-width:100%;height:auto}
 h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
@@ -71,7 +71,7 @@ h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
 .post b{font-family:'Besley',Georgia,serif;font-weight:500;font-size:22px;line-height:1.2;letter-spacing:-.01em}
 .post span{color:#3D4756;font-size:16px;line-height:1.5}
 .art{padding:72px 24px 40px;max-width:760px;margin:0 auto;width:100%}
-.art .back{font-weight:600;font-size:15px;color:#8A6A2B}
+.art .back{font-weight:600;font-size:15px;color:#75581F}
 .art h1{margin:18px 0 14px;font-family:'Besley',Georgia,serif;font-weight:500;font-size:44px;line-height:1.1;letter-spacing:-.02em}
 .art .dek{font-size:21px;line-height:1.5;color:#3D4756;margin:0 0 14px}
 .art-img{max-width:1100px;margin:0 auto;width:100%;padding:0 24px}.art-img img{width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;display:block}
@@ -83,7 +83,7 @@ h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
 video.clip{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;display:block;background:#0B2340}
 .vid{display:flex;flex-direction:column;gap:10px;color:#0B2340}
 .vid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#E4DFD3}
-.vid small{font-size:13px;font-weight:600;color:#8A6A2B}
+.vid small{font-size:13px;font-weight:600;color:#75581F}
 .vid b{font-family:'Besley',Georgia,serif;font-size:20px;font-weight:500;line-height:1.2;letter-spacing:-.01em}
 input,select,textarea{font-family:inherit;font-size:16px;padding:14px;border:1px solid #C5BEAE;background:#fff;color:#0B2340;width:100%}
 label{font-size:14px;font-weight:600;color:#3D4756}
