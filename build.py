@@ -298,7 +298,7 @@ def strip_tags(s):
     return html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
 
 
-HEAD_LINKS = ('<meta name="theme-color" content="#0B2340">'
+HEAD_LINKS = ('<meta name="theme-color" content="#0B2340"><meta name="msvalidate.01" content="A11E037A5CC9019F76D6A7948B0F8235">'
               '<link rel="preload" href="/fonts/besley-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
               '<link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
               '<link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">')
