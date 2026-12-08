@@ -5,6 +5,8 @@ Run:  python3 build.py
 """
 import html, json, os, re, shutil, datetime
 
+import theme
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "public")
 SITE = "https://thepunitshah.com"
@@ -90,7 +92,7 @@ VENTURES = {
     "White Rose General Trading LLC": ("logo-white-rose", "https://www.whiterose.com"),
 }
 REELS = json.load(open(os.path.join(ROOT, "src/reels.json")))
-SIZES = [(12, 12), (13, 13), (15, 14), (17, 16), (19, 18), (21, 20), (24, 24), (28, 28), (32, 32), (44, 44), (52, 52), (64, 64), (999, 80)]
+SIZES = theme.SIZES
 
 
 def normalise(style):
@@ -101,7 +103,7 @@ def normalise(style):
 
     def lh(m):
         v = float(m.group(1))
-        return "line-height:%s" % ("1" if v <= 1.05 else "1.2" if v <= 1.3 else "1.6")
+        return "line-height:%s" % ("1" if v <= 1.05 else "1.08" if v <= 1.12 else "1.2" if v <= 1.3 else "1.6")
     style = re.sub(r"font-size:(\d+)px", size, style)
     return re.sub(r"line-height:([\d.]+)(?![\d.]*px)", lh, style)
 
@@ -184,6 +186,9 @@ button{font-family:inherit}
 @media(max-width:820px){.hd{padding:16px 20px}.ft{padding:32px 20px}.nav{gap:4px 16px;font-size:13px}.brand{font-size:24px}}
 """
 
+BASE_CSS = theme.CSS
+ARTICLES = theme.load_articles(open(os.path.join(ROOT, "src/articles.md"), encoding="utf-8").read())
+
 
 def mobile_rule(style):
     """Derive a phone override for one desktop style string."""
@@ -241,13 +246,13 @@ def header(cur):
     links = "".join(
         f'<a href="{PAGES[k]["path"]}"' + (' aria-current="page"' if k == cur else "") + f'>{PAGES[k]["nav"]}</a>'
         for k in ORDER)
-    return (f'<header class="hd"><a class="brand" href="/">Punit Shah</a>'
+    return (f'<header class="hd"><a class="brand" href="/"><img src="/images/ps-logo.webp" width="57" height="38" alt="PS monogram">Punit Shah</a>'
             f'<nav class="nav" aria-label="Main">{links}</nav></header>')
 
 
 def footer():
     soc = "".join(f'<a href="{u}" target="_blank" rel="me noopener">{n}</a>' for n, u in SOCIAL)
-    return (f'<footer class="ft"><div>Punit Shah. Hotelier and entrepreneur, Dubai and Uganda. '
+    return (f'<footer class="ft"><div><img src="/images/ps-logo.webp" width="66" height="44" alt="" loading="lazy">Punit Shah. Hotelier and entrepreneur, Dubai and Uganda.<br>'
             f'<a href="mailto:{CONTACT}">{CONTACT}</a><br>© {TODAY[:4]} Punit Shah.</div>'
             f'<nav aria-label="Social">{soc}</nav></footer>')
 
@@ -282,6 +287,39 @@ def faq_ld(pairs):
 
 def strip_tags(s):
     return html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
+
+
+HEAD_LINKS = ('<meta name="theme-color" content="#0B2340">'
+              '<link rel="preload" href="/fonts/besley-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
+              '<link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
+              '<link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">')
+
+
+def build_article(a):
+    e = html.escape
+    url = f"{SITE}/insights/{a['slug']}/"
+    title = f"{a['title']} | Punit Shah"
+    img = f"{SITE}/images/{a['image'] or 'og'}.{'webp' if a['image'] else 'jpg'}"
+    graph = [PERSON, {"@type": "BlogPosting", "@id": url + "#article", "headline": a["title"], "description": a["dek"],
+                      "datePublished": a["date"], "dateModified": a["date"], "author": {"@id": SITE + "/#punit"},
+                      "publisher": {"@id": SITE + "/#punit"}, "image": img, "mainEntityOfPage": url, "inLanguage": "en", "sameAs": a["link"]},
+             {"@type": "BreadcrumbList", "itemListElement": [
+                 {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+                 {"@type": "ListItem", "position": 2, "name": "Insights", "item": SITE + "/insights/"},
+                 {"@type": "ListItem", "position": 3, "name": a["title"], "item": url}]}]
+    ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, separators=(",", ":"), ensure_ascii=False)
+    page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{e(title)}</title><meta name="description" content="{e(a["dek"])}"><link rel="canonical" href="{url}">'
+            '<meta name="author" content="Punit Shah"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">'
+            + HEAD_LINKS +
+            f'<meta property="og:type" content="article"><meta property="og:site_name" content="Punit Shah"><meta property="og:title" content="{e(a["title"])}">'
+            f'<meta property="og:description" content="{e(a["dek"])}"><meta property="og:url" content="{url}"><meta property="og:image" content="{img}">'
+            f'<meta property="article:published_time" content="{a["date"]}"><meta name="twitter:card" content="summary_large_image">'
+            f'<style>{BASE_CSS.replace(chr(10), "")}</style><script type="application/ld+json">{ld}</script>{GA_TAG}</head>'
+            '<body><a class="skip" href="#main">Skip to content</a><div class="wrap">' + header("Insights") + theme.article_body(a, picture) + footer() + "</div></body></html>")
+    d = os.path.join(OUT, "insights", a["slug"])
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(page)
 
 
 def build_page(key):
@@ -351,6 +389,7 @@ def build_page(key):
                 f'<a class="go" href="{VENTURES[name][1]}" target="_blank" rel="noopener">Visit website</a>{m.group(5)}')
     body = re.sub(r'(<article style="background:#EBE2CE;padding:32px">)(<h3[^>]*>)([^<]+)(</h3>.*?)(</article>)', venture_card, body, flags=re.S)
     if key == "Main":
+        body = re.sub(r"<!-- HERO -->.*?<!-- PROOF STRIP -->", lambda m: theme.hero(picture), body, flags=re.S)
         # a wide hotel photo under the proof strip, and a photo on each of the three cards
         band = ('<figure style="margin:0;position:relative">' +
                 picture("k-hotels-rooftop-pool", "Rooftop infinity pool at K Hotels Entebbe at dusk",
@@ -440,6 +479,13 @@ def build_page(key):
         body += ('<script>if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){'
                  'if(e.isIntersecting){e.target.play().catch(function(){})}else{e.target.pause()}})},{threshold:.4});'
                  'document.querySelectorAll("video.clip").forEach(function(v){io.observe(v)})}</script>')
+    body = theme.extras(key, body, picture)
+    if key == "Insights":
+        body = theme.after_section(body, 1, theme.posts_section(ARTICLES, picture, "Articles"))
+    if key == "Main":
+        at = body.index('<section aria-labelledby="insights"')
+        body = body[:at] + theme.posts_section(ARTICLES[:3], picture, "Latest articles", more=True) + body[at:]
+    body = theme.retheme(body)
     if "<main" not in body:
         body = f'<main id="main">{body}</main>'
     else:
@@ -485,10 +531,7 @@ def build_page(key):
         f'<title>{e(meta["title"])}</title><meta name="description" content="{e(meta["desc"])}">'
         f'<link rel="canonical" href="{url}"><meta name="author" content="Punit Shah">'
         '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">'
-        '<meta name="theme-color" content="#14201B">'
-        '<link rel="preload" href="/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>'
-        '<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
-        '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
+        + HEAD_LINKS +
         f'<meta property="og:type" content="{og_type}"><meta property="og:site_name" content="Punit Shah">'
         f'<meta property="og:title" content="{e(meta["title"])}"><meta property="og:description" content="{e(meta["desc"])}">'
         f'<meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/images/og.jpg">'
@@ -507,9 +550,9 @@ def build_page(key):
 def simple_page(path, title, h1, text):
     css = BASE_CSS.replace("\n", "")
     page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{title}</title><meta name="robots" content="noindex">'
-            f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>{css}</style></head><body><div class="wrap">' + header(None) +
-            f'<main id="main" style="padding:96px 20px;text-align:center"><h1 style="font-family:\'Cormorant Garamond\',Georgia,serif;font-weight:500;font-size:56px;margin:0 0 16px">{h1}</h1>'
+            f'<title>{title}</title><meta name="robots" content="noindex">' +
+            HEAD_LINKS + f'<style>{css}</style></head><body><div class="wrap">' + header(None) +
+            f'<main id="main" style="padding:96px 20px;text-align:center"><h1 style="font-family:\'Besley\',Georgia,serif;font-weight:500;font-size:44px;letter-spacing:-.02em;margin:0 0 16px">{h1}</h1>'
             f'<p style="font-size:18px;line-height:1.6">{text}</p></main>' + footer() + "</div></body></html>")
     full = os.path.join(OUT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -530,13 +573,19 @@ def main():
         print(f"{PAGES[k]['path']:20} {build_page(k) / 1024:.0f} KB")
     simple_page("404.html", "Page not found | Punit Shah", "Page not found", 'That page does not exist. <a href="/" style="border-bottom:1px solid">Go to the home page</a>.')
     simple_page("thanks/index.html", "Thank you | Punit Shah", "Thank you.", "Your message has been sent. I reply within 5 working days.")
+    for a in ARTICLES:
+        build_article(a)
+    shutil.copy(os.path.join(ROOT, "src/favicon.png"), OUT)
+    shutil.copy(os.path.join(ROOT, "src/apple-touch-icon.png"), OUT)
     write("favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#14201B"/><text x="32" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="30" font-weight="600" fill="#C9A35E">PS</text></svg>')
     write("robots.txt", "User-agent: *\nAllow: /\nDisallow: /thanks/\n\n" + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in CRAWLERS) + f"Sitemap: {SITE}/sitemap.xml\n")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-          "".join(f"<url><loc>{SITE}{m['path']}</loc><lastmod>{TODAY}</lastmod></url>\n" for m in PAGES.values()) + "</urlset>\n")
+          "".join(f"<url><loc>{SITE}{m['path']}</loc><lastmod>{TODAY}</lastmod></url>\n" for m in PAGES.values()) +
+          "".join(f"<url><loc>{SITE}/insights/{a['slug']}/</loc><lastmod>{a['date']}</lastmod></url>\n" for a in ARTICLES) + "</urlset>\n")
     write("_headers", "https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n"
           "/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/images/*\n  Cache-Control: public, max-age=2592000\n/video/*\n  Cache-Control: public, max-age=2592000\n")
-    write("llms.txt", open(os.path.join(ROOT, "src/llms.txt"), encoding="utf-8").read())
+    write("llms.txt", open(os.path.join(ROOT, "src/llms.txt"), encoding="utf-8").read() + "\n## Articles\n\n" +
+          "".join(f"- [{a['title']}]({SITE}/insights/{a['slug']}/): {a['dek']}\n" for a in ARTICLES))
 
 
 if __name__ == "__main__":
