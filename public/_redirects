@@ -3,5 +3,15 @@
 /series.html /series/ 301
 /insights.html /insights/ 301
 /passions.html /about/ 301
+/community.html /about/ 301
+/nature.html /about/ 301
+/images.html /press/ 301
 /media.html /press/ 301
 /contact.html /contact/ 301
+/board.html /board-advisory/ 301
+/mentorship.html /mentorship/ 301
+/press.html /press/ 301
+/blog /insights/ 301
+/blog/* /insights/ 301
+/feed /insights/ 301
+/home / 301

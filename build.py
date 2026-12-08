@@ -580,7 +580,11 @@ def main():
     shutil.copytree(os.path.join(ROOT, "src/video"), os.path.join(OUT, "video"))
     for k in PAGES:
         print(f"{PAGES[k]['path']:20} {build_page(k) / 1024:.0f} KB")
-    simple_page("404.html", "Page not found | Punit Shah", "Page not found", 'That page does not exist. <a href="/" style="border-bottom:1px solid">Go to the home page</a>.')
+    simple_page("404.html", "Page not found | Punit Shah", "This page has moved",
+                'The site was rebuilt in December 2026 and this address no longer exists. Try '
+                '<a href="/" style="border-bottom:1px solid">Home</a>, <a href="/about/" style="border-bottom:1px solid">About</a>, '
+                '<a href="/ventures/" style="border-bottom:1px solid">Ventures</a>, <a href="/insights/" style="border-bottom:1px solid">Insights</a> or '
+                '<a href="/contact/" style="border-bottom:1px solid">Contact</a>.')
     simple_page("privacy/index.html", "Privacy | Punit Shah", "Privacy",
                 'This site is run by Punit Shah. If you use the contact form, your name, email, company and message are sent to me by email through Web3Forms, '
                 'and I use them only to reply to you. The site uses Google Analytics to count visits and see which pages are read; it sets cookies to do that. '
@@ -588,7 +592,9 @@ def main():
                 f'<a href="mailto:{CONTACT}" style="border-bottom:1px solid">{CONTACT}</a>.')
     write("_redirects", "".join(f"/{a} {b} 301\n" for a, b in [
         ("about.html", "/about/"), ("ventures.html", "/ventures/"), ("series.html", "/series/"), ("insights.html", "/insights/"),
-        ("passions.html", "/about/"), ("media.html", "/press/"), ("contact.html", "/contact/")]))
+        ("passions.html", "/about/"), ("community.html", "/about/"), ("nature.html", "/about/"), ("images.html", "/press/"),
+        ("media.html", "/press/"), ("contact.html", "/contact/"), ("board.html", "/board-advisory/"), ("mentorship.html", "/mentorship/"),
+        ("press.html", "/press/"), ("blog", "/insights/"), ("blog/*", "/insights/"), ("feed", "/insights/"), ("home", "/")]))
     simple_page("thanks/index.html", "Thank you | Punit Shah", "Thank you.", "Your message has been sent. I reply within 5 working days.")
     for a in ARTICLES:
         build_article(a)
