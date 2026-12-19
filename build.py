@@ -590,6 +590,8 @@ def main():
                 'and I use them only to reply to you. The site uses Google Analytics to count visits and see which pages are read; it sets cookies to do that. '
                 'I do not sell or share your details. To ask what I hold about you, or to have it deleted, write to '
                 f'<a href="mailto:{CONTACT}" style="border-bottom:1px solid">{CONTACT}</a>.')
+    os.makedirs(os.path.join(OUT, "signature"), exist_ok=True)
+    shutil.copy(os.path.join(ROOT, "src/signature.html"), os.path.join(OUT, "signature", "index.html"))
     write("_redirects", "".join(f"/{a} {b} 301\n" for a, b in [
         ("about.html", "/about/"), ("ventures.html", "/ventures/"), ("series.html", "/series/"), ("insights.html", "/insights/"),
         ("passions.html", "/about/"), ("community.html", "/about/"), ("nature.html", "/about/"), ("images.html", "/press/"),
