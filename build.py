@@ -26,10 +26,10 @@ PAGES = {
         desc="Punit Shah is the founder and CEO of K Hotels, the number one hotel in Entebbe, Uganda. Hotelier, entrepreneur and board advisor across the Gulf and East Africa."),
     "About": dict(path="/about/", nav="About",
         title="About Punit Shah | Hotelier, Entrepreneur, Board Member",
-        desc="The story of Punit Shah: founder of K Hotels Entebbe, operator of eight businesses across Uganda and the UAE, and a board member by design."),
+        desc="The story of Punit Shah: founder of K Hotels Entebbe, operator of nine businesses across Uganda and the UAE, and a board member by design."),
     "Ventures": dict(path="/ventures/", nav="Ventures",
-        title="Ventures | K Hotels Entebbe and Seven More Businesses | Punit Shah",
-        desc="K Hotels Entebbe, Emiboozi, Yuti Breweriies, City One Tourism and Travel, By Kurators, LumiLife, Rudra Agro and White Rose: the businesses Punit Shah has built."),
+        title="Ventures | K Hotels Entebbe and Eight More Businesses | Punit Shah",
+        desc="K Hotels Entebbe, Emiboozi, Yuti Breweriies, City One Tourism and Travel, By Kurators, LumiLife, City One Safaris, Rudra Agro and White Rose: the businesses Punit Shah has built."),
     "Board": dict(path="/board-advisory/", nav="Board and Advisory",
         title="Board and Advisory Roles in Hospitality | Punit Shah",
         desc="Punit Shah takes non-executive director and advisory board roles in hospitality, travel and consumer businesses across the Gulf and East Africa."),
@@ -87,6 +87,7 @@ VENTURES = {
     "By Kurators": ("logo-by-kurators", "https://bykurators.com/"),
     "LumiLife": ("logo-lumilife", "http://lumilife.ae"),
     "Rudra Agro": ("logo-rudra-agro", "https://www.rudraagro.com"),
+    "City One Safaris": ("logo-city-one-safaris", ""),
     "White Rose": ("logo-white-rose", "https://www.whiterose.com"),
     "White Rose General Trading": ("logo-white-rose", "https://www.whiterose.com"),
     "White Rose General Trading LLC": ("logo-white-rose", "https://www.whiterose.com"),
@@ -130,7 +131,7 @@ BOARD_FAQ = [
 
 VENTURES_FAQ = [
     ("Which businesses does Punit Shah run?",
-     "Eight, across Uganda and the UAE: K Hotels, Emiboozi, Yuti Breweriies, City One Tourism and Travel, By Kurators, LumiLife, Rudra Agro and White Rose General Trading."),
+     "Nine, across Uganda and the UAE: K Hotels, Emiboozi, Yuti Breweriies, City One Tourism and Travel, City One Safaris, By Kurators, LumiLife, Rudra Agro and White Rose General Trading."),
     ("What is K Hotels Entebbe?",
      "A four-star hotel with 48 rooms and suites in Entebbe, Uganda. It opened in 2018 and reached an operating profit within nine months. It is ranked number one of 65 hotels in Entebbe on Tripadvisor and was named in Tripadvisor's Top 25 Hotels in Africa in 2022 and 2023."),
     ("Why did Punit build a four-star hotel and not a five-star one?",
@@ -270,7 +271,7 @@ PERSON = {
     "jobTitle": "Founder and CEO, K Hotels",
     "alternateName": ["Punit Hiten Shah", "ThePunitShah"],
     "disambiguatingDescription": "Dubai-based founder and CEO of K Hotels Entebbe, Uganda. Not the United States hotelier of the same name.",
-    "description": "Dubai-based hotelier and entrepreneur. Founder and CEO of K Hotels, the number one hotel in Entebbe, Uganda on TripAdvisor. Operates eight businesses across Uganda and the UAE and takes board and advisory roles in hospitality, travel and consumer businesses.",
+    "description": "Dubai-based hotelier and entrepreneur. Founder and CEO of K Hotels, the number one hotel in Entebbe, Uganda on TripAdvisor. Operates nine businesses across Uganda and the UAE and takes board and advisory roles in hospitality, travel and consumer businesses.",
     "email": CONTACT,
     "homeLocation": {"@type": "City", "name": "Dubai, United Arab Emirates"},
     "worksFor": {"@id": SITE + "/#khotels"},
@@ -386,6 +387,8 @@ def build_page(key):
         name = m.group(3)
         if name not in VENTURES:
             return m.group(0)
+        if not VENTURES[name][1]:
+            return f'<div style="{m.group(1)}">{logo(name)}<div style="{m.group(2)}">{name}</div>{m.group(4)}</div>'
         return (f'<a href="{VENTURES[name][1]}" target="_blank" rel="noopener" style="{m.group(1)};color:inherit">{logo(name)}'
                 f'<div style="{m.group(2)}">{name}</div>{m.group(4)}<span class="go">Visit website</span></a>')
     body = re.sub(r'<div style="(background:#F6F1E7;padding:28px;[^"]*)"><div style="([^"]*)">([^<]+)</div>(<div[^>]*>[^<]*</div>)</div>', home_card, body)
@@ -394,6 +397,8 @@ def build_page(key):
         name = html.unescape(m.group(3)).strip()
         if name not in VENTURES:
             return m.group(0)
+        if not VENTURES[name][1]:
+            return f'{m.group(1)}{logo(name)}{m.group(2)}{m.group(3)}{m.group(4)}{m.group(5)}'
         return (f'{m.group(1)}{logo(name)}{m.group(2)}{m.group(3)}{m.group(4)}'
                 f'<a class="go" href="{VENTURES[name][1]}" target="_blank" rel="noopener">Visit website</a>{m.group(5)}')
     body = re.sub(r'(<article style="background:#EBE2CE;padding:32px">)(<h3[^>]*>)([^<]+)(</h3>.*?)(</article>)', venture_card, body, flags=re.S)
