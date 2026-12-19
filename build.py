@@ -299,8 +299,8 @@ def strip_tags(s):
 
 
 HEAD_LINKS = ('<meta name="theme-color" content="#0B2340"><meta name="msvalidate.01" content="A11E037A5CC9019F76D6A7948B0F8235">'
-              '<link rel="preload" href="/fonts/besley-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
-              '<link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
+              '<link rel="preload" href="/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
+              '<link rel="preload" href="/fonts/aleo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
               '<link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">')
 
 
@@ -398,16 +398,11 @@ def build_page(key):
                 f'<a class="go" href="{VENTURES[name][1]}" target="_blank" rel="noopener">Visit website</a>{m.group(5)}')
     body = re.sub(r'(<article style="background:#EBE2CE;padding:32px">)(<h3[^>]*>)([^<]+)(</h3>.*?)(</article>)', venture_card, body, flags=re.S)
     if key == "Main":
-        body = re.sub(r"<!-- HERO -->.*?<!-- PROOF STRIP -->", lambda m: theme.hero(picture), body, flags=re.S)
-        # a wide hotel photo under the proof strip, and a photo on each of the three cards
-        band = ('<figure style="margin:0;position:relative">' +
-                picture("k-hotels-rooftop-pool", "Rooftop infinity pool at K Hotels Entebbe at dusk",
-                        "width:100%;height:520px;object-fit:cover;object-position:50% 60%;display:block").replace('sizes="(max-width:820px) 100vw, 50vw"', 'sizes="100vw"') +
-                '<figcaption style="position:absolute;left:0;right:0;bottom:0;padding:0 72px 28px;color:#F6F1E7;font-size:13px;letter-spacing:0.22em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6)">K Hotels, Entebbe. Rooftop at dusk.</figcaption></figure>')
-        body = body.replace("<!-- WHAT I DO -->", band, 1)
-        cards = {"Hotels": ("k-hotels-entebbe-exterior", "K Hotels Entebbe building exterior"),
-                 "Boards": ("punit-shah-hotelier", "Punit Shah, hotelier and board member"),
-                 "Beyond hotels": ("k-hotels-team", "The K Hotels team on the rooftop")}
+        body = re.sub(r"<!-- HERO -->.*?<!-- PROOF STRIP -->", lambda m: theme.hero(picture, IMG), body, flags=re.S)
+        body = body.replace("<!-- WHAT I DO -->", "", 1)
+        cards = {"Hotels": ("k-hotels-rooftop-terrace", "Rooftop terrace at K Hotels Entebbe at dusk"),
+                 "Boards": ("punit-shah-boardroom", "Punit Shah in a meeting with his team in the K Hotels boardroom"),
+                 "Beyond hotels": ("emiboozi-evening", "Emiboozi restobar in Entebbe in the evening")}
         for title, (img, alt) in cards.items():
             marker = re.search(r'<div style="border-top:2px solid #B08A4E;padding-top:24px;[^"]*">(?=<div[^>]*>' + title + "</div>)", body)
             assert marker, title
@@ -561,7 +556,7 @@ def simple_page(path, title, h1, text):
     page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{title}</title><meta name="robots" content="noindex">' +
             HEAD_LINKS + f'<style>{css}</style></head><body><div class="wrap">' + header(None) +
-            f'<main id="main" style="padding:96px 20px;text-align:center;max-width:760px;margin:0 auto"><h1 style="font-family:\'Besley\',Georgia,serif;font-weight:500;font-size:44px;letter-spacing:-.02em;margin:0 0 16px">{h1}</h1>'
+            f'<main id="main" style="padding:96px 20px;text-align:center;max-width:760px;margin:0 auto"><h1 style="font-family:\'Montserrat\',system-ui,sans-serif;font-weight:700;font-size:44px;letter-spacing:-.02em;margin:0 0 16px">{h1}</h1>'
             f'<p style="font-size:18px;line-height:1.6">{text}</p></main>' + footer() + "</div></body></html>")
     full = os.path.join(OUT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
