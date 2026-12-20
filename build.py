@@ -87,7 +87,7 @@ VENTURES = {
     "By Kurators": ("logo-by-kurators", "https://bykurators.com/"),
     "LumiLife": ("logo-lumilife", "http://lumilife.ae"),
     "Rudra Agro": ("logo-rudra-agro", "https://www.rudraagro.com"),
-    "City One Safaris": ("logo-city-one-safaris", ""),
+    "City One Safaris": ("logo-city-one-safaris", "https://cityonesafaris.com"),
     "White Rose": ("logo-white-rose", "https://www.whiterose.com"),
     "White Rose General Trading": ("logo-white-rose", "https://www.whiterose.com"),
     "White Rose General Trading LLC": ("logo-white-rose", "https://www.whiterose.com"),
